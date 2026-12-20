@@ -1,0 +1,58 @@
+{
+  "machine": {
+    "python": "3.13.15",
+    "system": "Windows-11-10.0.26300-SP0",
+    "processor": "AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD",
+    "cpus": 12
+  },
+  "throughput": [
+    {
+      "file MB": 1,
+      "encrypt s": 0.09,
+      "decrypt s": 0.08,
+      "encrypt MB/s": 10.8,
+      "decrypt MB/s": 11.8,
+      "peak memory MB (enc/dec)": "92 / 92",
+      "identical": true
+    },
+    {
+      "file MB": 64,
+      "encrypt s": 0.19,
+      "decrypt s": 0.21,
+      "encrypt MB/s": 342.4,
+      "decrypt MB/s": 300.0,
+      "peak memory MB (enc/dec)": "92 / 91",
+      "identical": true
+    },
+    {
+      "file MB": 512,
+      "encrypt s": 0.8,
+      "decrypt s": 0.77,
+      "encrypt MB/s": 642.2,
+      "decrypt MB/s": 665.8,
+      "peak memory MB (enc/dec)": "92 / 91",
+      "identical": true
+    }
+  ],
+  "guess_cost": [
+    {
+      "scheme": "PBKDF2-SHA256, 100,000 iterations (original)",
+      "seconds per guess": 0.0139,
+      "memory per guess": "under 1 KB"
+    },
+    {
+      "scheme": "Argon2id default: t=3, m=64 MiB, p=4",
+      "seconds per guess": 0.0736,
+      "memory per guess": "64 MiB"
+    },
+    {
+      "scheme": "Argon2id strong: t=4, m=256 MiB, p=4",
+      "seconds per guess": 0.3627,
+      "memory per guess": "256 MiB"
+    }
+  ],
+  "original": {
+    "original 6-layer: encrypt 1 MB (s)": 4.82,
+    "original 6-layer: decrypt": "never restored a non-empty file (see legacy_audit.json)"
+  }
+}

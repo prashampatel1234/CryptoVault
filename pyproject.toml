@@ -1,0 +1,46 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cryptovault"
+version = "2.0.0"
+description = "Authenticated file encryption (Argon2id, AES-256-GCM, X25519) and a lab that breaks classical ciphers"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+  "cryptography>=44",
+  "zxcvbn>=4.4",
+  "numpy>=2.0",
+]
+
+[project.optional-dependencies]
+lab = ["streamlit>=1.68"]
+dev = ["pytest>=8", "pytest-cov>=5", "hypothesis>=6.100", "ruff>=0.9", "psutil>=5.9"]
+
+[project.scripts]
+cryptovault = "cryptovault.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["cryptovault*"]
+
+[tool.setuptools.package-data]
+"cryptovault.classical" = ["data/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+markers = ["slow: long-running searches (Playfair attack)", "gui: needs a display"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+extend-exclude = ["legacy"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "S"]
+ignore = ["S101", "S311"]  # asserts in tests; random is used for classical-cipher demos only
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S"]
+"evaluation/*" = ["S"]

@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.hypothesis/
+.coverage
+htmlcov/
+build/
+*.egg-info/
+
+# Never commit real vaults or private keys
+*.cvault
+*.key
+!tests/fixtures/*.cvault
+
+# Local coursework (may contain student IDs)
+coursework/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+.claude/

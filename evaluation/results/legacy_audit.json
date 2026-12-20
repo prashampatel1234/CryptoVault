@@ -1,0 +1,188 @@
+{
+  "summary": [
+    {
+      "check": "Files restored exactly (110 runs)",
+      "original (6 layers)": "10 / 110",
+      "original lite": "10 / 110",
+      "CryptoVault 2": "110 / 110"
+    },
+    {
+      "check": "Hill layer: passwords whose key cannot be inverted",
+      "original (6 layers)": "67%",
+      "original lite": "no Hill layer",
+      "CryptoVault 2": "no classical layers"
+    },
+    {
+      "check": "Edited file name escapes the output folder",
+      "original (6 layers)": "yes",
+      "original lite": "name not stored",
+      "CryptoVault 2": "no (authenticated and sanitised)"
+    },
+    {
+      "check": "Integrity tags (HMAC) verified on decrypt",
+      "original (6 layers)": "never",
+      "original lite": "GCM tag only",
+      "CryptoVault 2": "header MAC + every chunk"
+    },
+    {
+      "check": "Private key protected",
+      "original (6 layers)": "no, saved in plain PEM",
+      "original lite": "no key pair",
+      "CryptoVault 2": "passphrase-encrypted PKCS#8"
+    }
+  ],
+  "per_file": [
+    {
+      "file": "empty file",
+      "bytes": 0,
+      "six": {
+        "ok": 10
+      },
+      "lite": {
+        "ok": 10
+      },
+      "new": {
+        "ok": 10
+      }
+    },
+    {
+      "file": "1 byte",
+      "bytes": 1,
+      "six": {
+        "crash: IndexError": 8,
+        "wrong output": 2
+      },
+      "lite": {
+        "wrong output": 10
+      },
+      "new": {
+        "ok": 10
+      }
+    },
+    {
+      "file": "upper-case letters only (22 B)",
+      "bytes": 22,
+      "six": {
+        "wrong output": 10
+      },
+      "lite": {
+        "wrong output": 10
+      },
+      "new": {
+        "ok": 10
+      }
+    },
+    {
+      "file": "short note (54 B)",
+      "bytes": 54,
+      "six": {
+        "crash: IndexError": 8,
+        "wrong output": 2
+      },
+      "lite": {
+        "wrong output": 10
+      },
+      "new": {
+        "ok": 10
+      }
+    },
+    {
+      "file": "64 bytes of text",
+      "bytes": 64,
+      "six": {
+        "crash: IndexError": 10
+      },
+      "lite": {
+        "wrong output": 10
+      },
+      "new": {
+        "ok": 10
+      }
+    },
+    {
+      "file": "65 bytes of text",
+      "bytes": 65,
+      "six": {
+        "crash: IndexError": 10
+      },
+      "lite": {
+        "wrong output": 10
+      },
+      "new": {
+        "ok": 10
+      }
+    },
+    {
+      "file": "Python source (2 KB)",
+      "bytes": 2048,
+      "six": {
+        "crash: IndexError": 10
+      },
+      "lite": {
+        "wrong output": 10
+      },
+      "new": {
+        "ok": 10
+      }
+    },
+    {
+      "file": "JSON (1 KB)",
+      "bytes": 917,
+      "six": {
+        "crash: IndexError": 10
+      },
+      "lite": {
+        "wrong output": 10
+      },
+      "new": {
+        "ok": 10
+      }
+    },
+    {
+      "file": "CSV (4 KB)",
+      "bytes": 4096,
+      "six": {
+        "crash: IndexError": 9,
+        "wrong output": 1
+      },
+      "lite": {
+        "wrong output": 10
+      },
+      "new": {
+        "ok": 10
+      }
+    },
+    {
+      "file": "random binary (16 KB)",
+      "bytes": 16384,
+      "six": {
+        "crash: IndexError": 10
+      },
+      "lite": {
+        "wrong output": 10
+      },
+      "new": {
+        "ok": 10
+      }
+    },
+    {
+      "file": "PDF-like header + binary (64 KB)",
+      "bytes": 65545,
+      "six": {
+        "crash: IndexError": 10
+      },
+      "lite": {
+        "wrong output": 10
+      },
+      "new": {
+        "ok": 10
+      }
+    }
+  ],
+  "checks": {
+    "edited stored name '../escaped.txt' wrote outside the folder": true,
+    "per-layer HMACs ever verified": false,
+    "RSA private key saved unencrypted next to the vault": true
+  },
+  "passwords_per_file": 10
+}
