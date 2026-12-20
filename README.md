@@ -1,15 +1,29 @@
 # CryptoVault
 
+**Authenticated file encryption and a classical cipher attack lab.**
+
 CryptoVault encrypts files so that only someone with the password, or with a private key you
-chose, can read them, and it refuses to decrypt a file if a single byte was changed. It uses
-Argon2id, AES-256-GCM in authenticated chunks, and X25519 for sharing with other people. It comes
-with a command-line tool, a desktop app, and a **Cipher Lab** that breaks the classical ciphers
-the first version of this project relied on.
+chose, can read them — and it refuses to decrypt a file if a single byte was changed. It uses
+**Argon2id**, **AES-256-GCM** in authenticated chunks, and **X25519** for sharing with other
+people. It comes with a command-line tool, a Tkinter desktop app, and a Streamlit **Cipher Lab**
+that breaks the classical ciphers the first version of this project relied on.
 
-**Try the Cipher Lab online: [cryptovault-lab.streamlit.app](https://cryptovault-lab.streamlit.app)**
-(the free server may take a minute to wake up).
+[![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-3776ab)](https://www.python.org/downloads/)
+[![Repository](https://img.shields.io/badge/GitHub-prashampatel1234%2FCryptoVault-181717?logo=github)](https://github.com/prashampatel1234/CryptoVault)
 
-![Desktop app](docs/desktop-encrypt.jpg)
+![CryptoVault desktop app — encrypt tab](docs/desktop-encrypt.jpg)
+
+## Contents
+
+- [Why it was rebuilt](#why-it-was-rebuilt)
+- [How it works](#how-it-works)
+- [Screenshots](#screenshots)
+- [Results](#results)
+- [Run it](#run-it)
+- [Project structure](#project-structure)
+- [Tests and evaluation](#tests-and-evaluation)
+- [Limits](#limits)
+- [Credits](#credits)
 
 ## Why it was rebuilt
 
@@ -45,14 +59,14 @@ file ──► 64 KiB chunks ──► AES-256-GCM, nonce = chunk number + "last
 
 | Part | Code | What it does |
 |---|---|---|
-| Format | `cryptovault/container.py` | Header, key slots, header MAC, chunked AEAD ([docs/FORMAT.md](docs/FORMAT.md)) |
-| Passwords | `cryptovault/kdf.py`, `passwords.py` | Argon2id with limits on untrusted settings; zxcvbn strength check; 125-bit generator |
-| Keys | `cryptovault/keys.py` | X25519 key pairs, checksummed public keys, passphrase-protected private keys |
-| Files | `cryptovault/vault.py` | Encrypt, decrypt, verify, inspect, rekey; atomic output, safe file names |
-| Apps | `cli.py`, `gui.py`, `lab/app.py` | Command line, Tkinter desktop app, Streamlit lab |
-| Lab | `cryptovault/classical/` | Playfair, Hill, columnar, Vigenère, toy Feistel, and attacks on each |
+| Format | [`cryptovault/container.py`](cryptovault/container.py) | Header, key slots, header MAC, chunked AEAD ([docs/FORMAT.md](docs/FORMAT.md)) |
+| Passwords | [`cryptovault/kdf.py`](cryptovault/kdf.py), [`passwords.py`](cryptovault/passwords.py) | Argon2id with limits on untrusted settings; zxcvbn strength check; 125-bit generator |
+| Keys | [`cryptovault/keys.py`](cryptovault/keys.py) | X25519 key pairs, checksummed public keys, passphrase-protected private keys |
+| Files | [`cryptovault/vault.py`](cryptovault/vault.py) | Encrypt, decrypt, verify, inspect, rekey; atomic output, safe file names |
+| Apps | [`cli.py`](cryptovault/cli.py), [`gui.py`](cryptovault/gui.py), [`lab/app.py`](cryptovault/lab/app.py) | Command line, Tkinter desktop app, Streamlit lab |
+| Lab | [`cryptovault/classical/`](cryptovault/classical/) | Playfair, Hill, columnar, Vigenère, toy Feistel, and attacks on each |
 
-What the format guarantees, each backed by tests in `tests/test_tamper.py`:
+What the format guarantees, each backed by tests in [`tests/test_tamper.py`](tests/test_tamper.py):
 
 - Flipping any bit, cutting the file anywhere, or reordering, dropping, repeating or appending
   chunks makes decryption fail. Chunks from another vault are rejected.
@@ -64,22 +78,25 @@ What the format guarantees, each backed by tests in `tests/test_tamper.py`:
 - Random bytes and random JSON headers (450 generated cases per run) only ever produce a clean
   error.
 
-![A vault with one changed byte is refused, and nothing is written](docs/desktop-tampered.jpg)
+See [docs/FORMAT.md](docs/FORMAT.md) for the byte-level container spec and
+[docs/THREAT_MODEL.md](docs/THREAT_MODEL.md) for what this does and does **not** protect against.
 
-The threat model, including what this does **not** protect against, is in
-[docs/THREAT_MODEL.md](docs/THREAT_MODEL.md).
+## Screenshots
+
+| Desktop app — Tamper rejected | Cipher Lab — Breaking Playfair |
+|---|---|
+| ![A vault with one changed byte is refused, and nothing is written](docs/desktop-tampered.jpg) | ![Breaking a Playfair cipher in the lab](docs/lab-break.jpg) |
+| One modified byte causes authentication to fail — nothing is written to disk. | Automated simulated annealing recovers 100% of a 310-letter Playfair ciphertext. |
 
 ## Results
 
 ### Breaking the classical ciphers
 
-Every attack runs on held-out text: fictional news articles from another project of mine, not
-the WordNet text the English statistics were built from. Keys are random. A trial counts as
-solved when at least 90% of the letters come back right. In short: Vigenère and Hill fall within
-two seconds once there are 100 to 200 letters, columnar transposition within seconds, and
-Playfair within seconds from about 300 letters.
-
-![Breaking a Playfair cipher in the lab](docs/lab-break.jpg)
+Every attack runs on held-out text (fictional news articles in
+[`evaluation/texts/`](evaluation/texts/README.md)), not the WordNet text the English statistics
+were built from. Keys are random. A trial counts as solved when at least 90% of the letters come
+back right. In short: Vigenère and Hill fall within two seconds once there are 100 to 200 letters,
+columnar transposition within seconds, and Playfair within seconds from about 300 letters.
 
 | cipher | attack | letters | solved | median seconds | max seconds |
 |---|---|---|---|---|---|
@@ -118,11 +135,12 @@ The Hill cipher is linear, so known plaintext breaks it by solving equations:
 | 3x3 | 27 | 49 / 50 | 0.13 |
 
 The Playfair search first cooled from a high temperature. That version solved 5 of 10 texts at
-200 letters (median 58 s) and took a median of 10 s at 300. Tuning on the lab's own sample texts (not the held-out
-texts above) showed that a constant temperature, as Cowan (2008) uses, works far better, which
-gave the numbers above.
+200 letters (median 58 s) and took a median of 10 s at 300. Tuning on the lab's own sample texts
+(not the held-out texts above) showed that a constant temperature, as Cowan (2008) uses, works far
+better, which gave the numbers above.
 
-Run `python -m evaluation.attack_eval`; raw results are in `evaluation/results/attacks.json`.
+Run `python -m evaluation.attack_eval`; raw results are in
+[`evaluation/results/attacks.json`](evaluation/results/attacks.json).
 
 ### Speed, memory and the cost of a guess
 
@@ -148,14 +166,15 @@ than the original's PBKDF2, but the larger difference is memory: every Argon2id 
 | Argon2id default: t=3, m=64 MiB, p=4 | 0.0736 | 64 MiB |
 | Argon2id strong: t=4, m=256 MiB, p=4 | 0.3627 | 256 MiB |
 
+Raw results are in [`evaluation/results/benchmark.json`](evaluation/results/benchmark.json).
+
 ## Run it
 
-The Cipher Lab runs online at [cryptovault-lab.streamlit.app](https://cryptovault-lab.streamlit.app).
-To run everything locally you need Python 3.11 or newer.
+To run everything locally you need **Python 3.11 or newer**.
 
 ```bash
-git clone https://github.com/DevGami/cryptovault.git
-cd cryptovault
+git clone https://github.com/prashampatel1234/CryptoVault.git
+cd CryptoVault
 python -m venv .venv
 .venv\Scripts\activate          # Windows; on macOS or Linux: source .venv/bin/activate
 pip install -e ".[lab]"
@@ -163,7 +182,7 @@ pip install -e ".[lab]"
 
 ```bash
 cryptovault gui                                   # desktop app
-cryptovault lab                                   # Cipher Lab in the browser
+cryptovault lab                                   # Cipher Lab in the browser (or: streamlit run lab_app.py)
 
 cryptovault encrypt report.pdf                    # asks for a password
 cryptovault decrypt report.pdf.cvault
@@ -177,6 +196,27 @@ cryptovault rekey notes.txt.cvault -i alice.key   # switch to a password, data u
 cryptovault genpass                               # random 125-bit password
 ```
 
+## Project structure
+
+```text
+cryptovault/
+├── container.py        # .cvault v2 format, key slots, header MAC, STREAM chunked AEAD
+├── kdf.py              # Argon2id presets and untrusted header parameter limits
+├── passwords.py        # zxcvbn strength checks and 125-bit password generator
+├── keys.py             # X25519 key pairs, checksummed public keys, encrypted private keys
+├── vault.py            # High-level encrypt, decrypt, verify, inspect, rekey
+├── errors.py           # VaultError exception hierarchy
+├── cli.py              # Command-line interface (`cryptovault`)
+├── gui.py              # Tkinter desktop app
+├── lab/                # Streamlit Cipher Lab (4 tabs: encrypt, break, Feistel, inspect)
+└── classical/          # Playfair, Hill, columnar, Vigenère, toy Feistel & attacks + WordNet stats
+docs/                   # FORMAT.md, THREAT_MODEL.md, and screenshots
+evaluation/             # legacy_audit.py, attack_eval.py, benchmark.py, texts/, results/
+legacy/                 # Original v1 implementation kept unchanged for comparison
+tests/                  # Unit, CLI, GUI, classical, tamper, and Hypothesis fuzz tests
+lab_app.py              # Entry point for `streamlit run lab_app.py`
+```
+
 ## Tests and evaluation
 
 ```bash
@@ -188,14 +228,12 @@ python -m evaluation.attack_eval      # attack success rates (a few minutes)
 python -m evaluation.benchmark        # speed, memory, guess cost
 ```
 
-Line coverage is 91% (`pytest --cov=cryptovault`). CI runs lint and the tests on Linux and
-Windows with Python 3.11 and 3.13.
+Line coverage was last measured at 91% (`pytest --cov=cryptovault`). Lint with `ruff check .`.
 
 ## Limits
 
-- It has tests for every tampering case I could think of, and fuzzing, but no independent
-  security review. For important data use [age](https://age-encryption.org), whose chunked
-  format this one follows.
+- It includes tampering tests and fuzzing, but has had no independent security review. For
+  important data use [age](https://age-encryption.org), whose chunked format this one follows.
 - A weak password is still weak. The app refuses passwords zxcvbn rates below 3 of 4 unless you
   override it.
 - Key slots say who can open a file, not who made it. There are no signatures.
@@ -214,4 +252,4 @@ The original code is kept unchanged in `legacy/`.
 Uses [pyca/cryptography](https://cryptography.io), [zxcvbn](https://github.com/dwolfhub/zxcvbn-python),
 [Streamlit](https://streamlit.io), NumPy, and English letter statistics derived from
 [WordNet 3.0](https://wordnet.princeton.edu) glosses (licence in
-`cryptovault/classical/data/WORDNET_LICENSE`).
+[`cryptovault/classical/data/WORDNET_LICENSE`](cryptovault/classical/data/WORDNET_LICENSE)).
